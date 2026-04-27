@@ -2,183 +2,354 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Блокнот</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <title>Блокнот — Мои заметки</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
+
         body {
-            background: #000;
-            color: #eee;
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #000000;
+            color: #e5e5e5;
             padding: 16px;
+            padding-bottom: 32px;
+            min-height: 100vh;
         }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
         .header {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            border-radius: 20px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
-            background: #111;
-            padding: 12px 16px;
-            border-radius: 24px;
         }
-        .add-note {
-            background: #111;
-            padding: 16px;
-            border-radius: 24px;
-            margin-bottom: 20px;
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
-        textarea {
-            width: 100%;
+
+        .logout-btn {
             background: #1a1a1a;
             border: 1px solid #2a2a2a;
-            color: white;
-            padding: 12px;
-            border-radius: 20px;
-            font-size: 15px;
-            resize: vertical;
-        }
-        button {
-            background: #2a2a2a;
-            border: none;
-            color: white;
-            padding: 10px 20px;
+            color: #e5e5e5;
+            padding: 8px 18px;
             border-radius: 30px;
             font-size: 14px;
             font-weight: 500;
             cursor: pointer;
-            margin-top: 10px;
         }
-        .note-card {
-            background: #111;
+
+        .add-note {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
             border-radius: 20px;
-            margin-bottom: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .add-note textarea {
+            width: 100%;
+            min-height: 100px;
+            background: #0a0a0a;
+            border: 1px solid #222;
+            color: #e5e5e5;
+            padding: 14px;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        .add-note textarea:focus {
+            outline: none;
+            border-color: #444;
+        }
+
+        .btn-primary {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            color: #e5e5e5;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .note-card {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            border-radius: 20px;
             overflow: hidden;
         }
+
         .note-header {
-            padding: 14px 16px;
-            cursor: pointer;
             display: flex;
             justify-content: space-between;
-            background: #111;
+            align-items: center;
+            padding: 16px 18px;
+            cursor: pointer;
+            background: #0a0a0a;
         }
-        .note-content {
-            display: none;
-            padding: 0 16px 16px 16px;
+
+        .note-header:active {
+            background: #111111;
         }
-        .note-card.open .note-content {
-            display: block;
+
+        .note-title {
+            font-weight: 500;
+            font-size: 15px;
+            color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            word-break: break-word;
         }
+
         .expand-icon {
             font-size: 12px;
-            margin-right: 10px;
+            transition: transform 0.25s ease;
+            color: #666;
         }
+
+        .note-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 4px 8px;
+            border-radius: 30px;
+            opacity: 0.7;
+        }
+
+        .note-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            border-top: 1px solid transparent;
+        }
+
+        .note-card.expanded .note-content {
+            max-height: 300px;
+            border-top-color: #1a1a1a;
+        }
+
+        .note-body {
+            padding: 18px;
+            background: #050505;
+        }
+
+        .note-text {
+            width: 100%;
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            color: #e5e5e5;
+            padding: 12px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 12px;
+            resize: vertical;
+        }
+
         .save-btn {
-            background: #2a2a2a;
-            padding: 6px 14px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: #e5e5e5;
             font-size: 13px;
+            cursor: pointer;
         }
-        .logout-btn {
-            background: #2a2a2a;
-        }
+
         .error {
-            background: #330000;
+            background: #1a0a0a;
+            border: 1px solid #ff4444;
             color: #ff8888;
-            padding: 10px;
+            padding: 12px;
             border-radius: 16px;
             margin-bottom: 16px;
             display: none;
+            text-align: center;
         }
     </style>
 </head>
 <body>
-<div class="header">
-    <h2>⚫️ Блокнот</h2>
-    <button class="logout-btn" onclick="logout()">Выйти</button>
-</div>
-<div id="errorBox" class="error"></div>
-<div class="add-note">
-    <textarea id="newNoteText" placeholder="Текст заметки..."></textarea>
-    <button onclick="addNote()">+ Добавить</button>
-</div>
-<div id="notesList"></div>
+    <div class="container">
+        <div class="header">
+            <h1>⚫ Блокнот</h1>
+            <button class="logout-btn" onclick="logout()">Выйти</button>
+        </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-<script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyB8sojxnztr1i8X7gzApThUJQgvw5btM8s",
-        authDomain: "noaltyn.firebaseapp.com",
-        projectId: "noaltyn",
-        storageBucket: "noaltyn.firebasestorage.app",
-        messagingSenderId: "846259280119",
-        appId: "1:846259280119:web:cc0f52a2a2a2f74c93005bf2",
-        measurementId: "G-32KF9GJNSR"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-    let currentUser = null;
+        <div id="errorBox" class="error"></div>
 
-    auth.onAuthStateChanged(user => {
-        if (!user) location.href = 'index.html';
-        else {
-            currentUser = user;
-            loadNotes();
+        <div class="add-note">
+            <textarea id="newNoteText" placeholder="Что хотите запомнить?"></textarea>
+            <button class="btn-primary" onclick="addNote()">+ Новая заметка</button>
+        </div>
+
+        <div id="notesList" class="notes-list"></div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB8sojxnztr1i8X7gzApThUJQgvw5btM8s",
+            authDomain: "noaltyn.firebaseapp.com",
+            projectId: "noaltyn",
+            storageBucket: "noaltyn.firebasestorage.app",
+            messagingSenderId: "846259280119",
+            appId: "1:846259280119:web:cc0f52a2a2a2f74c93005bf2",
+            measurementId: "G-32KF9GJNSR"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentUser = null;
+
+        function showError(msg) {
+            const box = document.getElementById('errorBox');
+            box.textContent = msg;
+            box.style.display = 'block';
+            setTimeout(() => box.style.display = 'none', 3000);
         }
-    });
 
-    function loadNotes() {
-        db.collection('notes').where('userId', '==', currentUser.uid).orderBy('createdAt', 'desc')
-            .onSnapshot(snap => {
-                const container = document.getElementById('notesList');
-                container.innerHTML = '';
-                snap.forEach(doc => {
-                    const data = doc.data();
-                    const noteId = doc.id;
-                    const div = document.createElement('div');
-                    div.className = 'note-card';
-                    div.innerHTML = `
-                        <div class="note-header" onclick="toggleNote('${noteId}')">
-                            <span><span class="expand-icon">▼</span> ${data.text.substring(0, 40)}</span>
-                            <button onclick="event.stopPropagation(); deleteNote('${noteId}')">🗑</button>
-                        </div>
-                        <div class="note-content">
-                            <textarea id="text-${noteId}">${data.text.replace(/</g, '&lt;')}</textarea>
-                            <button class="save-btn" onclick="updateNote('${noteId}')">💾 Сохранить</button>
-                        </div>
-                    `;
-                    container.appendChild(div);
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+            } else {
+                currentUser = user;
+                loadNotes();
+            }
+        });
+
+        function loadNotes() {
+            db.collection('notes')
+                .where('userId', '==', currentUser.uid)
+                .orderBy('createdAt', 'desc')
+                .onSnapshot((snapshot) => {
+                    const container = document.getElementById('notesList');
+                    container.innerHTML = '';
+                    
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        const noteId = doc.id;
+                        const preview = (data.text || '').substring(0, 45) + ((data.text || '').length > 45 ? '...' : '');
+                        
+                        const card = document.createElement('div');
+                        card.className = 'note-card';
+                        card.dataset.id = noteId;
+                        
+                        card.innerHTML = `
+                            <div class="note-header" onclick="toggleNote('${noteId}')">
+                                <div class="note-title">
+                                    <span class="expand-icon">▼</span>
+                                    <span>${escapeHtml(preview) || 'Пустая заметка'}</span>
+                                </div>
+                                <div class="note-actions" onclick="event.stopPropagation()">
+                                    <button class="icon-btn" onclick="deleteNote('${noteId}')">🗑️</button>
+                                </div>
+                            </div>
+                            <div class="note-content">
+                                <div class="note-body">
+                                    <textarea class="note-text" id="text-${noteId}">${escapeHtml(data.text || '')}</textarea>
+                                    <button class="save-btn" onclick="updateNote('${noteId}')">💾 Сохранить</button>
+                                </div>
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    });
                 });
-            });
-    }
-
-    window.toggleNote = (id) => {
-        const card = document.querySelector(`.note-card[data-id="${id}"]`);
-        if (card) card.classList.toggle('open');
-        else {
-            const div = document.querySelector(`.note-card`);
-            if (div && div.innerHTML.includes(id)) div.classList.toggle('open');
         }
-    };
-    window.updateNote = (id) => {
-        const newText = document.getElementById(`text-${id}`).value;
-        db.collection('notes').doc(id).update({ text: newText });
-    };
-    window.deleteNote = (id) => {
-        if (confirm('Удалить?')) db.collection('notes').doc(id).delete();
-    };
-    function addNote() {
-        const text = document.getElementById('newNoteText').value;
-        if (!text.trim()) return;
-        db.collection('notes').add({ userId: currentUser.uid, text: text, createdAt: new Date() });
-        document.getElementById('newNoteText').value = '';
-    }
-    function logout() { auth.signOut(); }
-</script>
+
+        window.toggleNote = function(noteId) {
+            const card = document.querySelector(`.note-card[data-id="${noteId}"]`);
+            if (card) card.classList.toggle('expanded');
+        };
+
+        function addNote() {
+            const text = document.getElementById('newNoteText').value;
+            if (!text.trim()) {
+                showError('Введите текст');
+                return;
+            }
+            db.collection('notes').add({
+                userId: currentUser.uid,
+                text: text,
+                createdAt: new Date()
+            }).then(() => {
+                document.getElementById('newNoteText').value = '';
+            }).catch(e => showError(e.message));
+        }
+
+        window.updateNote = function(noteId) {
+            const newText = document.getElementById(`text-${noteId}`).value;
+            db.collection('notes').doc(noteId).update({ text: newText })
+                .then(() => showError('✅ Сохранено'))
+                .catch(e => showError(e.message));
+        };
+
+        window.deleteNote = function(noteId) {
+            if (confirm('Удалить заметку?')) {
+                db.collection('notes').doc(noteId).delete();
+            }
+        };
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        function logout() {
+            auth.signOut();
+        }
+    </script>
 </body>
 </html>
