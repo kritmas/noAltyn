@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои заметки</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .add-note {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: Arial;
+            resize: vertical;
+        }
+        .btn-add {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-logout {
+            background: #f44336;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .note {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .note-text {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: Arial;
+        }
+        .btn-save {
+            background: #2196F3;
+            color: white;
+            padding: 5px 15px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .btn-delete {
+            background: #f44336;
+            color: white;
+            padding: 5px 15px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>📝 Мои заметки</h2>
+        <button class="btn-logout" onclick="logout()">Выйти</button>
+    </div>
+
+    <div class="add-note">
+        <textarea id="newNote" placeholder="Введите текст новой заметки..."></textarea>
+        <br>
+        <button class="btn-add" onclick="addNote()">➕ Добавить заметку</button>
+    </div>
+
+    <div id="notesList"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB8sojxnztr1i8X7gzApThUJQgvw5btM8s",
+            authDomain: "noaltyn.firebaseapp.com",
+            projectId: "noaltyn",
+            storageBucket: "noaltyn.firebasestorage.app",
+            messagingSenderId: "846259280119",
+            appId: "1:846259280119:web:cc0f52a2a2a2f74c93005bf2",
+            measurementId: "G-32KF9GJNSR"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentUser = null;
+
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+            } else {
+                currentUser = user;
+                loadNotes();
+            }
+        });
+
+        function loadNotes() {
+            db.collection('notes')
+                .where('userId', '==', currentUser.uid)
+                .orderBy('createdAt', 'desc')
+                .onSnapshot((snapshot) => {
+                    const notesList = document.getElementById('notesList');
+                    notesList.innerHTML = '';
+                    
+                    snapshot.forEach((doc) => {
+                        const note = doc.data();
+                        const noteDiv = document.createElement('div');
+                        noteDiv.className = 'note';
+                        noteDiv.innerHTML = `
+                            <textarea class="note-text" id="text-${doc.id}">${note.text}</textarea>
+                            <br>
+                            <button class="btn-save" onclick="updateNote('${doc.id}')">💾 Сохранить</button>
+                            <button class="btn-delete" onclick="deleteNote('${doc.id}')">🗑 Удалить</button>
+                        `;
+                        notesList.appendChild(noteDiv);
+                    });
+                });
+        }
+
+        function addNote() {
+            const text = document.getElementById('newNote').value;
+            if (text.trim() === '') {
+                alert('Введите текст заметки');
+                return;
+            }
+            
+            db.collection('notes').add({
+                userId: currentUser.uid,
+                text: text,
+                createdAt: new Date()
+            }).then(() => {
+                document.getElementById('newNote').value = '';
+            });
+        }
+
+        function updateNote(noteId) {
+            const newText = document.getElementById(`text-${noteId}`).value;
+            db.collection('notes').doc(noteId).update({
+                text: newText
+            });
+        }
+
+        function deleteNote(noteId) {
+            if (confirm('Удалить заметку?')) {
+                db.collection('notes').doc(noteId).delete();
+            }
+        }
+
+        function logout() {
+            auth.signOut();
+        }
+    </script>
+</body>
+</html>
